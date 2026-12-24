@@ -210,6 +210,7 @@ export async function checkNeuralStatus(): Promise<boolean> {
     typeof window === 'undefined' ||
     typeof fetch !== 'function' ||
     isJsdomEnvironment() ||
+    window.location.hostname.endsWith('.github.io') ||
     (typeof navigator !== 'undefined' && navigator.onLine === false)
   ) {
     neuralAvailable = false;

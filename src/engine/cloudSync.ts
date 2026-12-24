@@ -435,7 +435,11 @@ export async function syncWithGitHubGist(
 }
 
 export async function checkLanSyncStatus(): Promise<LanSyncStatus> {
-  if (typeof fetch !== 'function' || typeof window === 'undefined') {
+  if (
+    typeof fetch !== 'function' ||
+    typeof window === 'undefined' ||
+    window.location.hostname.endsWith('.github.io')
+  ) {
     return { available: false, hasSnapshot: false, updatedAt: null };
   }
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;

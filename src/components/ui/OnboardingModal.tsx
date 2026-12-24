@@ -133,7 +133,7 @@ export const OnboardingModal: React.FC = () => {
 
         {/* Masthead */}
         <div className="flex items-center gap-3 pr-8">
-          <img src="/icon.svg" alt="研词破晓" className="h-11 w-11 shrink-0 rounded-xl shadow-xs" />
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="研词破晓" className="h-11 w-11 shrink-0 rounded-xl shadow-xs" />
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: 'var(--accent-primary-soft)', color: 'var(--accent-primary)' }}>
               <Sparkles className="h-3 w-3" />
