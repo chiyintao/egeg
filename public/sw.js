@@ -1,24 +1,34 @@
 /**
- * KaoYanLex Offline-First Service Worker
- * - Precaches app shell & icons
- * - Cache-first for static corpus JSON (`/data/*.json`) & hashed Vite bundles (`/assets/*`)
- * - Network-first with cache fallback for HTML navigation requests
+ * KaoYanLex Offline-First Service Worker (v2 — subpath & API safe)
+ * - Supports root (`/`) AND GitHub Pages subpath (`/egeg/`)
+ * - Never intercepts `/api/*` (live neural TTS & LAN sync)
+ * - Stale-while-revalidate for corpus JSON (`.../data/*.json`)
+ * - Cache-first for hashed Vite bundles & PNG/SVG icons
+ * - Network-first with cached shell fallback for navigation requests
  */
 
-const CACHE_VERSION = 'kaoyanlex-v1';
+const CACHE_VERSION = 'kaoyanlex-v2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 
+const BASE_PATH = new URL('./', self.registration.scope).pathname;
+
 const APP_SHELL_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icon.svg',
+  BASE_PATH,
+  `${BASE_PATH}index.html`,
+  `${BASE_PATH}manifest.webmanifest`,
+  `${BASE_PATH}icon.svg`,
+  `${BASE_PATH}icon-180.png`,
+  `${BASE_PATH}icon-192.png`,
+  `${BASE_PATH}icon-512.png`,
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(APP_SHELL_ASSETS)).then(() => self.skipWaiting()),
+    caches
+      .open(STATIC_CACHE)
+      .then((cache) => cache.addAll(APP_SHELL_ASSETS))
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -44,8 +54,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Always bypass dynamic backend APIs (neural TTS & LAN sync)
+  if (url.pathname.includes('/api/')) return;
+
   // Corpus JSON data: stale-while-revalidate for fast offline load + silent freshness
-  if (url.pathname.startsWith('/data/')) {
+  if (url.pathname.includes('/data/')) {
     event.respondWith(
       caches.open(DATA_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
@@ -64,8 +77,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Hashed static assets: cache-first
-  if (url.pathname.startsWith('/assets/') || url.pathname === '/icon.svg' || url.pathname === '/manifest.webmanifest') {
+  // Hashed static assets & icons: cache-first
+  if (
+    url.pathname.includes('/assets/') ||
+    url.pathname.endsWith('/icon.svg') ||
+    url.pathname.endsWith('/icon-180.png') ||
+    url.pathname.endsWith('/icon-192.png') ||
+    url.pathname.endsWith('/icon-512.png') ||
+    url.pathname.endsWith('/manifest.webmanifest')
+  ) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
@@ -87,13 +107,13 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(STATIC_CACHE).then((cache) => cache.put('/index.html', copy));
+            caches.open(STATIC_CACHE).then((cache) => cache.put(`${BASE_PATH}index.html`, copy));
           }
           return response;
         })
         .catch(async () => {
           const cache = await caches.open(STATIC_CACHE);
-          return (await cache.match('/index.html')) || Response.error();
+          return (await cache.match(`${BASE_PATH}index.html`)) || Response.error();
         }),
     );
   }

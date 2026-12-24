@@ -22,6 +22,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { audioEngine } from '@/audio/audioEngine';
+import { CloudSyncCard } from '@/components/ui/CloudSyncCard';
 import { Badge, Card, Keycap, Modal } from '@/components/ui/primitives';
 import { estimateDailyWorkload } from '@/engine/fsrsEngine';
 import { useAppStore } from '@/stores/useAppStore';
@@ -320,7 +321,10 @@ export const SettingsCenter: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* 0. One-Click Pace Presets & Anti-Quit Experience Tuning */}
+      {/* 0. Cross-Device Sync & Mobile/Tablet Install */}
+      <CloudSyncCard />
+
+      {/* 1. One-Click Pace Presets & Anti-Quit Experience Tuning */}
       <Card padding="lg" className="space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

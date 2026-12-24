@@ -4,6 +4,7 @@ import {
   BookMarked,
   BookOpenCheck,
   CalendarClock,
+  Cloud,
   FlaskConical,
   Headphones,
   Keyboard,
@@ -23,6 +24,7 @@ import { CelebrationOverlay } from '@/components/ui/CelebrationOverlay';
 import { CommandPalette } from '@/components/ui/CommandPalette';
 import { OnboardingModal } from '@/components/ui/OnboardingModal';
 import { PomodoroWidget } from '@/components/ui/PomodoroWidget';
+import { loadSyncConfig, syncWithGitHubGist, syncWithLanServer } from '@/engine/cloudSync';
 import { Dashboard } from '@/features/dashboard/Dashboard';
 import { DictionaryExplorer } from '@/features/dictionary/DictionaryExplorer';
 import { FlashWordList } from '@/features/flashlist/FlashWordList';
@@ -233,7 +235,7 @@ function CorpusLoadingSkeleton(): React.ReactElement {
     <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-6 py-12">
       <div className="w-full max-w-2xl rounded-3xl p-8 ky-card-elevated animate-fade-up">
         <div className="flex items-center gap-4">
-          <img src="/icon.svg" alt="研词破晓" className="h-12 w-12 rounded-xl shadow-sm" />
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="研词破晓" className="h-12 w-12 rounded-xl shadow-sm" />
           <div>
             <h1 className="font-editorial text-2xl font-bold tracking-tight text-ink">
               研词破晓 · KaoYanLex
@@ -301,11 +303,69 @@ export function App(): React.ReactElement {
   const dailyStatsMap: AppStore['dailyStatsMap'] = useAppStore((s: AppStore) => s.dailyStatsMap);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [headerSyncing, setHeaderSyncing] = useState(false);
+  const autoSyncAttemptedRef = React.useRef(false);
 
   // Hydrate static corpus + Dexie IndexedDB once on mount
   useEffect(() => {
     void initializeApp();
   }, [initializeApp]);
+
+  // Gentle silent bidirectional auto-sync once app hydrates (if enabled by user)
+  useEffect(() => {
+    if (!initialized || autoSyncAttemptedRef.current) return;
+    autoSyncAttemptedRef.current = true;
+    const cfg = loadSyncConfig();
+    if (!cfg.autoSync || cfg.provider === 'none') return;
+    if (cfg.provider === 'github-gist' && (!cfg.githubToken || !cfg.gistId)) return;
+
+    const runAutoSync = async (): Promise<void> => {
+      setHeaderSyncing(true);
+      try {
+        const st = useAppStore.getState();
+        if (cfg.provider === 'github-gist') {
+          await syncWithGitHubGist(cfg, () => st.exportUserData(), (p) => st.importUserData(p, 'replace'));
+        } else if (cfg.provider === 'lan') {
+          await syncWithLanServer(() => st.exportUserData(), (p) => st.importUserData(p, 'replace'));
+        }
+      } catch {
+        // Silent best-effort on startup so offline launches never nag
+      } finally {
+        setHeaderSyncing(false);
+      }
+    };
+    void runAutoSync();
+  }, [initialized]);
+
+  const handleHeaderSyncClick = async (): Promise<void> => {
+    const cfg = loadSyncConfig();
+    if (cfg.provider === 'none' || (cfg.provider === 'github-gist' && !cfg.githubToken)) {
+      handleNavigate('settings');
+      return;
+    }
+    setHeaderSyncing(true);
+    try {
+      const st = useAppStore.getState();
+      if (cfg.provider === 'github-gist') {
+        const res = await syncWithGitHubGist(
+          cfg,
+          () => st.exportUserData(),
+          (p) => st.importUserData(p, 'replace'),
+        );
+        st.showToast(`三端同步完成（${res.progressCount} 词进度已合并）`, 'success');
+      } else {
+        const res = await syncWithLanServer(
+          () => st.exportUserData(),
+          (p) => st.importUserData(p, 'replace'),
+        );
+        st.showToast(`局域网同步完成（${res.progressCount} 词进度已合并）`, 'success');
+      }
+    } catch (err) {
+      useAppStore.getState().showToast(err instanceof Error ? err.message : '同步失败', 'error');
+    } finally {
+      setHeaderSyncing(false);
+    }
+  };
 
   // Keep HTML data-theme attribute & browser theme-color meta synced
   useEffect(() => {
@@ -449,7 +509,7 @@ export function App(): React.ReactElement {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-edge-subtle bg-surface lg:flex">
         {/* Brand Masthead */}
         <div className="flex items-center gap-3 border-b border-edge-subtle px-5 py-4">
-          <img src="/icon.svg" alt="研词破晓" className="h-9 w-9 shrink-0 rounded-lg shadow-xs" />
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="研词破晓" className="h-9 w-9 shrink-0 rounded-lg shadow-xs" />
           <div className="min-w-0">
             <div className="flex items-baseline gap-1.5">
               <span className="font-editorial text-lg font-bold tracking-tight text-ink">
@@ -544,7 +604,7 @@ export function App(): React.ReactElement {
             <div className="flex min-w-0 items-center gap-3">
               {/* Mobile Brand Mark */}
               <img
-                src="/icon.svg"
+                src={`${import.meta.env.BASE_URL}icon.svg`}
                 alt="研词破晓"
                 className="h-7 w-7 shrink-0 rounded-md lg:hidden"
               />
@@ -590,6 +650,20 @@ export function App(): React.ReactElement {
               <PomodoroWidget compact />
               <button
                 type="button"
+                onClick={() => void handleHeaderSyncClick()}
+                disabled={headerSyncing}
+                aria-label="三端云同步"
+                title="三端云同步（已绑定时一键合并，未绑定打开设置）"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-edge-subtle bg-surface text-ink-secondary transition-colors hover:border-edge-strong hover:text-ink disabled:opacity-60"
+              >
+                {headerSyncing ? (
+                  <RefreshCw className="h-4 w-4 animate-spin" style={{ color: 'var(--accent-sky)' }} />
+                ) : (
+                  <Cloud className="h-4 w-4" />
+                )}
+              </button>
+              <button
+                type="button"
                 onClick={handleCycleTheme}
                 aria-label={`切换主题，当前：${THEME_META[settings.theme].label}`}
                 title={`当前主题：${THEME_META[settings.theme].label}（点击切换）`}
@@ -617,7 +691,7 @@ export function App(): React.ReactElement {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="移动端导航"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-edge-subtle bg-surface/95 backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-edge-subtle bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
         <div className="grid grid-cols-5 px-1 py-1.5">
           {MOBILE_PRIMARY_ROUTES.map((r) => {

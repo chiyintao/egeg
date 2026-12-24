@@ -36,8 +36,14 @@ let readingPromise: Promise<ReadingSentence[]> | null = null;
 let writingPromise: Promise<WritingUpgradeItem[]> | null = null;
 let bundlePromise: Promise<KaoyanCorpusBundle> | null = null;
 
+function resolveAssetUrl(path: string): string {
+  const base = typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL ? import.meta.env.BASE_URL : '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}${path.replace(/^\/+/, '')}`;
+}
+
 async function fetchJsonArray<T>(url: string, label: string): Promise<T[]> {
-  const response = await fetch(url, {
+  const response = await fetch(resolveAssetUrl(url), {
     headers: { Accept: 'application/json' },
   });
   if (!response.ok) {

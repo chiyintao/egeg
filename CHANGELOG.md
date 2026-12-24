@@ -2,6 +2,15 @@
 
 本项目遵循 [语义化版本（SemVer）](https://semver.org/lang/zh-CN/)。
 
+## [v2.7.0] - 2026-12-24
+### 手机/平板便捷打包、GitHub Pages 自动部署与三端同步
+- **完整 PWA 桌面/主屏幕安装**：生成 `icon-180.png`、`icon-192.png`、`icon-512.png` 高清图标，升级 `manifest.webmanifest` 与 `sw.js`（`kaoyanlex-v2`，安全绕过 `/api/*` 并支持 `/egeg/` 子路径离线缓存）。
+- **GitHub Pages 一键云端发布**：新增 `.github/workflows/deploy.yml` 与 `VITE_BASE` 子路径构建支持，推送 `main` 后自动部署至 `https://chiyintao.github.io/egeg/`。
+- **局域网扫码直连（`start-lan.bat`）**：新增 `scripts/print_lan_qr.mjs`（终端实时打印可扫描二维码）与 `server/lanSyncPlugin.ts`（`/api/sync` 原子快照同步），同 Wi-Fi 下手机/平板扫码即用且共享电脑端 8 位真人神经网络播音。
+- **三端智能合并云同步（电脑 · 手机 · 平板）**：新增 `src/engine/cloudSync.ts` 与设置页 `CloudSyncCard`，支持 **GitHub 私有 Secret Gist**（跨网推荐，支持 `KYLX1:` 配对码与二维码 3 秒绑定）及 **局域网免账号同步**；顶栏新增一键同步图标与静默启动自动同步；智能合并确保同一天多端背词不丢失，各端保留自身主题与音色偏好。
+- **移动端触控体验优化**：精背卡片翻面后支持左滑「重来」/ 右滑「认识」手势，底栏与悬浮评分栏适配 iPhone/iPad `safe-area-inset-bottom`。
+- 单元测试扩展至 **7 个文件 / 41 项全部通过**。
+
 ## [v2.6.0] - 2026-12-24
 ### 真人播音室级神经网络语音引擎（Studio Neural Human Voice）
 - 新增本地 Vite 服务端插件 `server/neuralTtsPlugin.ts`（同时支持 `dev` 与 `preview` / `start.bat`），集成 `msedge-tts@2.1.1` 提供 `/api/tts/status` 与 `/api/tts` 接口。

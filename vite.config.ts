@@ -3,9 +3,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { neuralTtsPlugin } from './server/neuralTtsPlugin.ts';
+import { lanSyncPlugin } from './server/lanSyncPlugin.ts';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), neuralTtsPlugin()],
+  base: process.env.VITE_BASE ?? '/',
+  plugins: [react(), tailwindcss(), neuralTtsPlugin(), lanSyncPlugin()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -30,5 +32,9 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: false,
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 4173,
   },
 });

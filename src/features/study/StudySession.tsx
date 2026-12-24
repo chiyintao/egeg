@@ -164,6 +164,7 @@ export const StudySession: React.FC = () => {
   }));
 
   const cardShownAtRef = useRef<number>(Date.now());
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const skipResetOnUndoRef = useRef<boolean>(false);
   const sessionQueueHistoryRef = useRef<{ splicedAt?: number; wasCorrect?: boolean; prevCombo?: number }[]>([]);
   const handledNonceRef = useRef<number | null>(null);
@@ -1179,6 +1180,25 @@ export const StudySession: React.FC = () => {
       {/* Main Tactile Editorial Study Card */}
       <article
         key={currentWord.id}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+        }}
+        onTouchEnd={(e) => {
+          const start = touchStartRef.current;
+          touchStartRef.current = null;
+          if (!start || !revealed) return;
+          const t = e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - start.x;
+          const dy = Math.abs(t.clientY - start.y);
+          if (dy > 55) return;
+          if (dx < -75) {
+            void handleRate(1);
+          } else if (dx > 75) {
+            void handleRate(3);
+          }
+        }}
         className="overflow-hidden rounded-3xl ky-card-elevated animate-fade-up"
       >
         {/* Top Meta Bar */}
@@ -1916,9 +1936,12 @@ export const StudySession: React.FC = () => {
       {/* Sticky FSRS 4-Button Rating Dock */}
       {revealed && ratingPreviews && (
         <div
-          className="sticky bottom-20 z-20 rounded-2xl border border-edge p-2 shadow-lg backdrop-blur-md animate-fade-up lg:bottom-3"
+          className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 rounded-2xl border border-edge p-2 shadow-lg backdrop-blur-md animate-fade-up lg:bottom-3"
           style={{ backgroundColor: 'var(--bg-glass)' }}
         >
+          <div className="mb-1 text-center text-[10px] text-ink-muted lg:hidden">
+            触屏快捷手势：左滑重来 · 右滑认识
+          </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {([1, 2, 3, 4] as const).map((rating) => {
               const preview = ratingPreviews[rating];

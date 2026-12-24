@@ -1,4 +1,4 @@
-# 研词破晓 · KaoYanLex v2.6 — 考研英语一终极学习应用
+# 研词破晓 · KaoYanLex v2.7 — 考研英语一终极学习应用
 
 > **一页暖纸、一套 FSRS-6 算法、8 位播音室级神经网络真人主播、5,615 真实考纲词与五大英一专项工坊——把考研英语一的 100 分，拆解成每天 3 分钟也能坚持下来的确定性进步。**
 
@@ -86,6 +86,21 @@
 
 ---
 
+## 手机 / 平板安装与三端同步（v2.7）
+
+1. **云端永久访问 & 安装为独立 App（推荐，跨网随时用）**：
+   - 将仓库推送至 GitHub 后，在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**，自动触发 `.github/workflows/deploy.yml` 部署至 `https://chiyintao.github.io/egeg/`。
+   - **iPhone / iPad**：Safari 打开 → 分享 → 「添加到主屏幕」。
+   - **Android 手机 / 平板**：Chrome / Edge 打开 → 菜单 → 「安装应用 / 添加到桌面」。
+2. **家庭 Wi-Fi 扫码直连（自带 8 位真人播音 + 局域网免账号同步）**：
+   - 电脑端直接双击 [`start-lan.bat`](./start-lan.bat)，终端自动打印局域网地址与**可扫描二维码**，手机/平板连同一 Wi-Fi 扫码即用。
+3. **三端进度智能同步（电脑 · 手机 · 平板）**：
+   - **GitHub 私有 Secret Gist（跨网推荐）**：在 **设置与备份 → 三端云同步** 填写仅勾选 `gist` 权限的 Token，首次同步自动创建私有 Gist，生成 `KYLX1:...` 配对码或二维码，手机/平板粘贴/扫码 3 秒完成绑定；支持打开应用静默自动双向合并。
+   - **局域网免账号同步**：配合 `start-lan.bat` 一键与电脑 `.sync-data/snapshot.json` 合并。
+   - 合并策略按词条取最新 `updatedAt`，同一天多端学习次数取 `max` 绝不丢进度，且每台设备各自保留主题与播音员音色！
+
+---
+
 ## 快速启动与验证命令
 
 ### 方式一：Windows 一键启动（推荐）
@@ -117,7 +132,7 @@ pnpm test
 node scripts/validate_corpus.mjs
 ```
 
-> **最新全链路验收指标（v2.6）**：`validate_corpus.mjs` 100% PASS · `tsc --noEmit` 0 错误 · Vitest **37/37** 全部通过 · `pnpm build` 干净通过 · **8/8 神经真人播音员**（美/英/中）实测生成有效 `audio/mpeg` 且 `.tts-cache/` 命中耗时 `1ms` · 1440×900 真实 Chromium/Edge 全功能 E2E 零报错零溢出。
+> **最新全链路验收指标（v2.7）**：`validate_corpus.mjs` 100% PASS · `tsc --noEmit` 0 错误 · Vitest **41/41**（7 个套件）全部通过 · `pnpm build`（根路径 `/` 与 GitHub Pages `/egeg/` 双构建）干净通过 · **8/8 神经真人播音员**（美/英/中）实测生成有效 `audio/mpeg` 且 `.tts-cache/` 命中耗时 `1ms` · 1440×900 真实 Chromium/Edge 全功能 E2E 零报错零溢出。
 
 ---
 
