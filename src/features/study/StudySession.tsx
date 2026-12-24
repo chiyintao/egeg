@@ -42,31 +42,27 @@ import {
 
 const RATING_STYLES: Record<
   ReviewRating,
-  { bg: string; color: string; border: string; hint: string }
+  { accent: string; softBg: string; hint: string }
 > = {
   1: {
-    bg: 'var(--accent-crimson-soft)',
-    color: 'var(--accent-crimson)',
-    border: 'var(--accent-crimson-border)',
-    hint: '完全忘了',
+    accent: 'var(--accent-crimson)',
+    softBg: 'var(--accent-crimson-soft)',
+    hint: '本轮重背',
   },
   2: {
-    bg: 'var(--accent-amber-soft)',
-    color: 'var(--accent-amber)',
-    border: 'var(--accent-amber-border)',
-    hint: '有点印象',
+    accent: 'var(--accent-amber)',
+    softBg: 'var(--accent-amber-soft)',
+    hint: '后复习',
   },
   3: {
-    bg: 'var(--accent-emerald-soft)',
-    color: 'var(--accent-emerald)',
-    border: 'var(--accent-emerald-border)',
-    hint: '想起核心义',
+    accent: 'var(--accent-emerald)',
+    softBg: 'var(--accent-emerald-soft)',
+    hint: '后复习',
   },
   4: {
-    bg: 'var(--accent-sky-soft)',
-    color: 'var(--accent-sky)',
-    border: 'var(--accent-sky-border)',
-    hint: '脱口而出',
+    accent: 'var(--accent-sky)',
+    softBg: 'var(--accent-sky-soft)',
+    hint: '后复习',
   },
 };
 
@@ -78,7 +74,7 @@ function HighlightedSentence({ text, targetWord }: { text: string; targetWord: s
         part.isMatch ? (
           <mark
             key={idx}
-            className="rounded px-1 py-0.5 font-semibold"
+            className="rounded px-0.5 py-0 font-semibold"
             style={{
               backgroundColor: 'var(--accent-primary-soft)',
               color: 'var(--accent-primary)',
@@ -109,7 +105,6 @@ export const StudySession: React.FC = () => {
   const words = useAppStore((s) => s.words);
   const wordById = useAppStore((s) => s.wordById);
   const progressMap = useAppStore((s) => s.progressMap);
-  const dailyStatsMap = useAppStore((s) => s.dailyStatsMap);
   const confusableByWord = useAppStore((s) => s.confusableByWord);
   const settings = useAppStore((s) => s.settings);
   const notesMap = useAppStore((s) => s.notesMap);
@@ -244,10 +239,6 @@ export const StudySession: React.FC = () => {
   const deckWordsCount = useMemo(
     () => getDeckWords(settings.activeDeck).length,
     [getDeckWords, settings.activeDeck, progressMap],
-  );
-  const liveQueueMeta = useMemo(
-    () => getTodayQueue(settings.activeDeck),
-    [getTodayQueue, settings.activeDeck, progressMap, dailyStatsMap, settings.dailyNewLimit, settings.dailyReviewLimit],
   );
 
   const currentWordId = sessionQueue[cursor] ?? null;
@@ -1018,12 +1009,27 @@ export const StudySession: React.FC = () => {
   const showNote = isDeep || activeZenTab === 'note';
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
-      {deckSelectorBar}
+    <div className="mx-auto max-w-4xl space-y-3 pb-24 lg:pb-16">
+      {/* Unified Sleek Study Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-edge-subtle bg-surface px-3 py-2 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Compact Deck Selector */}
+          <label className="inline-flex items-center gap-1.5 rounded-xl bg-subtle px-2.5 py-1 text-xs text-ink-secondary">
+            <Layers className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+            <select
+              aria-label="选择学习词本"
+              value={settings.activeDeck}
+              onChange={(e) => void setActiveDeck(e.target.value as DeckId)}
+              className="bg-transparent font-medium text-ink outline-none cursor-pointer"
+            >
+              {QUICK_DECK_OPTIONS.map((deck) => (
+                <option key={deck.id} value={deck.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }}>
+                  {deck.label}
+                </option>
+              ))}
+            </select>
+          </label>
 
-      {/* Micro-Capsule Progress Dots & Combo Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-edge-subtle bg-surface px-4 py-3 shadow-xs">
-        <div className="flex flex-wrap items-center gap-3">
           {/* Session Mode Tag */}
           {sessionTag === 'icebreak' && (
             <span
@@ -1045,16 +1051,16 @@ export const StudySession: React.FC = () => {
           )}
 
           {/* Tactile Capsule Dots */}
-          <div className="flex items-center gap-1.5" aria-label={`本组进度 ${posInCapsule + 1}/${capsuleLength}`}>
+          <div className="flex items-center gap-1" aria-label={`本组进度 ${posInCapsule + 1}/${capsuleLength}`}>
             {Array.from({ length: capsuleLength }).map((_, idx) => {
               const done = idx < posInCapsule;
               const current = idx === posInCapsule;
               return (
                 <span
                   key={idx}
-                  className="h-2.5 rounded-full transition-all duration-300"
+                  className="h-2 rounded-full transition-all duration-300"
                   style={{
-                    width: current ? '1.35rem' : '0.625rem',
+                    width: current ? '1.2rem' : '0.5rem',
                     backgroundColor: done
                       ? 'var(--accent-emerald)'
                       : current
@@ -1070,45 +1076,65 @@ export const StudySession: React.FC = () => {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {/* Combo Flame Pill */}
           {combo >= 2 && (
             <span
               key={comboTick}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono-tech font-bold animate-combo-pop"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono-tech text-[11px] font-bold animate-combo-pop"
               style={{
                 backgroundColor:
                   combo >= 8 ? 'var(--accent-primary-soft)' : 'var(--accent-amber-soft)',
                 color: combo >= 8 ? 'var(--accent-primary)' : 'var(--accent-amber)',
               }}
             >
-              {combo >= 8 ? <Zap className="h-3.5 w-3.5" /> : <Flame className="h-3.5 w-3.5" />}
+              {combo >= 8 ? <Zap className="h-3 w-3" /> : <Flame className="h-3 w-3" />}
               {combo >= 8 ? `${combo}连心流` : `${combo}连胜`}
             </span>
           )}
 
-          <span
-            className="hidden rounded-full px-2 py-0.5 font-mono-tech text-[11px] font-medium sm:inline-block"
-            style={{ backgroundColor: 'var(--accent-amber-soft)', color: 'var(--accent-amber)' }}
+          <button
+            type="button"
+            onClick={() =>
+              void updateSettings({ cardDensity: settings.cardDensity === 'zen' ? 'deep' : 'zen' })
+            }
+            title="切换清爽 Zen / 深度学术视图"
+            className="hidden rounded-lg border border-edge-subtle bg-subtle px-2 py-1 text-[11px] font-medium text-ink-secondary hover:border-edge-strong hover:text-ink sm:inline-flex"
           >
-            待复习 {liveQueueMeta.dueIds.length}
-          </span>
-          <span
-            className="hidden rounded-full px-2 py-0.5 font-mono-tech text-[11px] font-medium sm:inline-block"
-            style={{ backgroundColor: 'var(--accent-sky-soft)', color: 'var(--accent-sky)' }}
+            {settings.cardDensity === 'zen' ? '清爽' : '深度'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void updateSettings({ microLoopEnabled: !settings.microLoopEnabled })}
+            title="每 7 词触发 30 秒巩固闭环"
+            className="hidden rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors sm:inline-flex"
+            style={
+              settings.microLoopEnabled
+                ? {
+                    backgroundColor: 'var(--accent-emerald-soft)',
+                    borderColor: 'var(--accent-emerald-border)',
+                    color: 'var(--accent-emerald)',
+                  }
+                : {
+                    backgroundColor: 'var(--bg-subtle)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-muted)',
+                  }
+            }
           >
-            新词 {liveQueueMeta.newIds.length}
-          </span>
+            闭环{settings.microLoopEnabled ? '开' : '关'}
+          </button>
 
           <button
             type="button"
             onClick={() => void handleUndo()}
             disabled={undoStack.length === 0}
             title="撤销上一条评分 (Z)"
-            className="inline-flex items-center gap-1 rounded-xl border border-edge bg-subtle px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-edge-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-lg border border-edge-subtle bg-subtle px-2 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-edge-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Undo2 className="h-3.5 w-3.5" />
-            <span>撤销</span>
+            <Undo2 className="h-3 w-3" />
+            <span className="hidden sm:inline">撤销</span>
             {undoStack.length > 0 && (
               <span className="font-mono-tech text-[10px] opacity-75">({undoStack.length})</span>
             )}
@@ -1118,7 +1144,7 @@ export const StudySession: React.FC = () => {
             type="button"
             onClick={() => setShowShortcuts((v) => !v)}
             title="快捷键说明 (?)"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-xl border border-edge bg-subtle text-ink-muted transition-colors hover:border-edge-strong hover:text-ink"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-edge-subtle bg-subtle text-ink-muted transition-colors hover:border-edge-strong hover:text-ink"
           >
             <HelpCircle className="h-3.5 w-3.5" />
           </button>
@@ -1239,6 +1265,29 @@ export const StudySession: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5">
+            {currentWord.word.length >= 8 && (
+              <button
+                type="button"
+                onClick={() => setSyllableAssist((v) => !v)}
+                title="切换长难词音节中点拆读"
+                className="inline-flex items-center rounded-xl border px-2.5 py-1.5 text-[11px] font-medium transition-colors"
+                style={
+                  syllableAssist
+                    ? {
+                        backgroundColor: 'var(--accent-sky-soft)',
+                        color: 'var(--accent-sky)',
+                        borderColor: 'var(--accent-sky-border)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--text-muted)',
+                        borderColor: 'var(--border-subtle)',
+                      }
+                }
+              >
+                音节
+              </button>
+            )}
             <button
               type="button"
               onClick={() => void handleToggleStar()}
@@ -1278,24 +1327,20 @@ export const StudySession: React.FC = () => {
         {/* Headword Front Stage */}
         <div
           className={`px-6 text-center transition-all sm:px-10 ${
-            revealed ? 'pb-5 pt-6' : 'py-11 sm:py-14 ky-paper-dots'
+            revealed ? 'pb-5 pt-6' : 'py-11 sm:py-14'
           }`}
+          style={
+            !revealed
+              ? {
+                  backgroundImage:
+                    'radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent-primary) 7%, transparent), transparent 62%)',
+                }
+              : undefined
+          }
         >
           <div className="font-editorial text-4xl font-bold tracking-tight text-ink sm:text-6xl">
             {displayHeadword}
           </div>
-
-          {currentWord.word.length >= 8 && (
-            <div className="mt-2 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setSyllableAssist((v) => !v)}
-                className="rounded-full border border-edge-subtle bg-surface/80 px-2.5 py-0.5 text-[11px] font-medium text-ink-muted transition-colors hover:border-edge-strong hover:text-ink"
-              >
-                {syllableAssist ? '音节拆读：开' : '音节拆读：关'}
-              </button>
-            </div>
-          )}
 
           {/* UK / US IPA Phonetics */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
@@ -1364,8 +1409,23 @@ export const StudySession: React.FC = () => {
             <div className="mx-auto mt-5 max-w-xl space-y-2.5 text-left">
               {topSentence && (
                 <div className="rounded-2xl border border-edge bg-surface/95 px-4 py-3 animate-hint-reveal">
-                  <div className="mb-1 text-[10px] font-semibold tracking-wider text-ink-muted uppercase">
-                    提示 1 · 英文语境（无中文）
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-semibold tracking-wider text-ink-muted uppercase">
+                      提示 1 · 英文语境（无中文）
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleSpeakSentence(topSentence.en, 'hint-sent')}
+                      aria-label="朗读提示例句"
+                      title="朗读提示例句"
+                      className="inline-flex items-center gap-1 rounded-lg bg-subtle px-2 py-0.5 text-[10px] font-medium text-ink-secondary transition-colors hover:text-ink"
+                    >
+                      <Volume2
+                        className="h-3 w-3"
+                        style={speakingTag === 'hint-sent' ? { color: 'var(--accent-primary)' } : undefined}
+                      />
+                      朗读
+                    </button>
                   </div>
                   <p className="font-editorial text-sm leading-relaxed text-ink sm:text-[15px]">
                     <HighlightedSentence text={topSentence.en} targetWord={currentWord.word} />
@@ -1525,6 +1585,32 @@ export const StudySession: React.FC = () => {
                 </div>
                 {currentWord.polysemyTrap.tip && (
                   <p className="mt-1.5 text-xs text-ink-secondary">{currentWord.polysemyTrap.tip}</p>
+                )}
+                {currentWord.polysemyTrap.sentenceEn && (
+                  <div className="mt-2 flex items-start justify-between gap-2 rounded-xl bg-surface/80 px-3 py-2 text-xs">
+                    <div className="min-w-0">
+                      <p className="font-editorial text-[13px] leading-snug text-ink">
+                        <HighlightedSentence
+                          text={currentWord.polysemyTrap.sentenceEn}
+                          targetWord={currentWord.word}
+                        />
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-ink-secondary">
+                        {currentWord.polysemyTrap.sentenceCn}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSpeakSentence(currentWord.polysemyTrap!.sentenceEn, 'poly-sent')}
+                      aria-label="朗读熟词僻义例句"
+                      className="shrink-0 rounded-lg border border-edge-subtle bg-subtle p-1 text-ink-secondary hover:text-ink"
+                    >
+                      <Volume2
+                        className="h-3.5 w-3.5"
+                        style={speakingTag === 'poly-sent' ? { color: 'var(--accent-crimson)' } : undefined}
+                      />
+                    </button>
+                  </div>
                 )}
               </section>
             )}
@@ -1933,47 +2019,51 @@ export const StudySession: React.FC = () => {
         )}
       </article>
 
-      {/* Sticky FSRS 4-Button Rating Dock */}
+      {/* Sleek Floating FSRS 4-Button Rating Dock */}
       {revealed && ratingPreviews && (
         <div
-          className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 rounded-2xl border border-edge p-2 shadow-lg backdrop-blur-md animate-fade-up lg:bottom-3"
-          style={{ backgroundColor: 'var(--bg-glass)' }}
+          className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 rounded-2xl border border-edge-subtle p-2 shadow-xl backdrop-blur-xl animate-fade-up lg:bottom-4"
+          style={{
+            backgroundColor: 'var(--bg-glass)',
+            boxShadow: '0 12px 32px -12px rgba(28, 25, 23, 0.18)',
+          }}
         >
-          <div className="mb-1 text-center text-[10px] text-ink-muted lg:hidden">
-            触屏快捷手势：左滑重来 · 右滑认识
+          <div className="mb-1.5 flex items-center justify-between px-1.5 text-[11px] text-ink-muted">
+            <span>按回忆清晰度选择，FSRS-6 智能安排下次复习</span>
+            <span className="lg:hidden">左滑忘了 · 右滑认识</span>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-4 gap-2">
             {([1, 2, 3, 4] as const).map((rating) => {
               const preview = ratingPreviews[rating];
               const style = RATING_STYLES[rating];
+              const timingText =
+                rating === 1 ? '本轮重背' : `${preview.intervalLabel}后`;
               return (
                 <button
                   key={rating}
                   type="button"
                   onClick={() => void handleRate(rating)}
-                  className="group flex flex-col items-center justify-center rounded-xl border px-3 py-2.5 transition-all active:scale-[0.98] hover:-translate-y-0.5 hover:shadow-sm"
-                  style={{
-                    backgroundColor: style.bg,
-                    borderColor: style.border,
-                    color: style.color,
-                  }}
+                  className="group relative flex flex-col items-center justify-center overflow-hidden rounded-xl border border-edge-subtle bg-surface px-2 py-2.5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
                 >
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className="inline-flex h-5 w-5 items-center justify-center rounded font-mono-tech text-[11px] font-bold"
-                      style={{
-                        backgroundColor: 'var(--bg-surface)',
-                        color: style.color,
-                      }}
-                    >
-                      {preview.shortcut}
-                    </span>
-                    <span className="text-sm font-bold">{preview.label}</span>
-                  </div>
-                  <div className="mt-0.5 font-mono-tech text-xs font-semibold opacity-90">
-                    {preview.intervalLabel}
-                  </div>
-                  <div className="hidden text-[10px] opacity-75 sm:block">{style.hint}</div>
+                  <span
+                    className="hidden sm:inline-flex absolute right-1.5 top-1.5 h-4 min-w-[16px] items-center justify-center rounded bg-subtle px-1 font-mono-tech text-[9px] font-semibold text-ink-muted group-hover:text-ink"
+                  >
+                    {preview.shortcut}
+                  </span>
+                  <span
+                    className="text-sm font-bold tracking-tight"
+                    style={{ color: style.accent }}
+                  >
+                    {preview.label}
+                  </span>
+                  <span className="mt-0.5 font-mono-tech text-[11px] text-ink-muted">
+                    {timingText}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[3px] transition-all duration-150 group-hover:h-[4px]"
+                    style={{ backgroundColor: style.accent }}
+                  />
                 </button>
               );
             })}

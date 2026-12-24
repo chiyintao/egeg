@@ -186,7 +186,7 @@ export const CelebrationOverlay: React.FC = () => {
         role="status"
         aria-live="polite"
         onClick={dismissCelebration}
-        className="fixed left-1/2 top-5 z-[70] flex max-w-md -translate-x-1/2 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 shadow-xl backdrop-blur-md animate-combo-pop"
+        className="fixed left-1/2 top-[4.5rem] z-[70] flex max-w-md -translate-x-1/2 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 shadow-xl backdrop-blur-md animate-combo-pop"
         style={{
           backgroundColor: 'var(--bg-elevated)',
           borderColor: meta.borderVar,

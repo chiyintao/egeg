@@ -54,35 +54,36 @@ describe('fsrsEngine', () => {
   it('previews all 4 ratings with Chinese labels, shortcuts, and non-decreasing due times', () => {
     const previews = previewRatings(null, 'w_1', 0.9, 6, baseNow);
 
-    expect(previews[1].label).toBe('重来');
+    expect(previews[1].label).toBe('忘了');
     expect(previews[1].shortcut).toBe('1');
     expect(previews[2].label).toBe('模糊');
     expect(previews[2].shortcut).toBe('2');
     expect(previews[3].label).toBe('认识');
     expect(previews[3].shortcut).toBe('3');
-    expect(previews[4].label).toBe('秒过');
+    expect(previews[4].label).toBe('太简单');
     expect(previews[4].shortcut).toBe('4');
 
     expect(previews[1].nextDue).toBeLessThanOrEqual(previews[2].nextDue);
     expect(previews[2].nextDue).toBeLessThanOrEqual(previews[3].nextDue);
     expect(previews[3].nextDue).toBeLessThan(previews[4].nextDue);
 
-    // Short-term steps (< 1d) for Again/Hard/Good, immediate graduation for Easy
-    expect(previews[1].intervalLabel).toBe('1分钟');
-    expect(previews[3].intervalLabel).toBe('10分钟');
+    // Single intuitive 10m learning step: Again=10m, Good/Easy graduate cleanly to Review days
+    expect(previews[1].intervalLabel).toBe('10分钟');
+    expect(previews[3].nextProgress.state).toBe(2);
+    expect(previews[3].scheduledDays).toBeGreaterThanOrEqual(1);
     expect(previews[4].nextProgress.state).toBe(2);
     expect(previews[4].nextProgress.status).toBe('review');
     expect(previews[4].scheduledDays).toBeGreaterThanOrEqual(1);
   });
 
-  it('graduates cards through short-term steps and schedules longer intervals for lower retention', () => {
-    // New -> Good (step 1: 10m) -> Good (graduated to Review)
+  it('graduates cards cleanly and schedules longer intervals for lower retention', () => {
+    // New -> Good graduates directly to Review with single 10m learning step
     const r1 = applyReview(null, 'w_grad', 3, 'flashcard', 1500, 0.9, 6, baseNow);
-    expect(r1.nextProgress.state).toBe(1);
-    expect(r1.nextProgress.status).toBe('learning');
+    expect(r1.nextProgress.state).toBe(2);
+    expect(r1.nextProgress.status).toBe('review');
     expect(r1.reviewLog.isCorrect).toBe(true);
     expect(r1.reviewLog.prevState).toBe(0);
-    expect(r1.reviewLog.nextState).toBe(1);
+    expect(r1.reviewLog.nextState).toBe(2);
 
     const t2 = r1.nextProgress.due;
     const r2 = applyReview(r1.nextProgress, 'w_grad', 3, 'flashcard', 1200, 0.9, 6, t2);
@@ -177,7 +178,7 @@ describe('fsrsEngine', () => {
     };
     expect(isDue(unreviewedStarred, baseNow)).toBe(false);
 
-    const learningDue = applyReview(null, 'w_due', 1, 'flashcard', 500, 0.9, 6, baseNow - 5 * MIN_MS)
+    const learningDue = applyReview(null, 'w_due', 1, 'flashcard', 500, 0.9, 6, baseNow - 15 * MIN_MS)
       .nextProgress;
     expect(isDue(learningDue, baseNow)).toBe(true);
     expect(isDue({ ...learningDue, mastered: true, status: 'mastered' }, baseNow)).toBe(false);

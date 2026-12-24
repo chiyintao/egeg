@@ -20,9 +20,12 @@ let neuralCheckPromise: Promise<boolean> | null = null;
 let activeAudio: HTMLAudioElement | null = null;
 let sharedAudioContext: AudioContext | null = null;
 let voicesListenerAttached = false;
+let speechGeneration = 0;
 
 /** Cached HTMLAudioElement instances for 3-word lookahead prefetching. */
 const prefetchCache = new Map<string, HTMLAudioElement>();
+
+const BAIDU_TTS_TIMEOUT_MS = 4500;
 
 function clampRate(rate?: number): number {
   if (typeof rate !== 'number' || !Number.isFinite(rate)) return 1.0;
@@ -43,6 +46,58 @@ function buildNeuralUrl(text: string, voice: string, rate?: number): string {
 function buildYoudaoUrl(word: string, accent: AccentType): string {
   const type = accent === 'uk' ? 1 : 2;
   return `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(word)}&type=${type}`;
+}
+
+function buildBaiduTtsUrl(text: string, lang: 'en' | 'uk' | 'zh', rate = 1.0): string {
+  const spd = lang === 'zh' ? Math.round(Math.min(7, Math.max(3, 5 * rate))) : Math.round(Math.min(6, Math.max(2, 3 * rate)));
+  return `https://fanyi.baidu.com/gettts?lan=${lang}&text=${encodeURIComponent(text)}&spd=${spd}&source=web`;
+}
+
+/**
+ * Split long academic sentences cleanly along clause boundaries so online TTS MP3
+ * endpoints read every single word without truncation.
+ */
+export function splitTextIntoTtsChunks(text: string, maxLen = 140): string[] {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (!normalized) return [];
+  if (normalized.length <= maxLen) return [normalized];
+
+  const clauses = normalized.split(/(?<=[.!?;,，。！？；])\s*/);
+  const chunks: string[] = [];
+  let current = '';
+
+  for (const rawClause of clauses) {
+    const clause = rawClause.trim();
+    if (!clause) continue;
+    if (clause.length > maxLen) {
+      if (current) {
+        chunks.push(current);
+        current = '';
+      }
+      const words = clause.split(/\s+/);
+      let piece = '';
+      for (const word of words) {
+        if (piece && piece.length + 1 + word.length > maxLen) {
+          chunks.push(piece);
+          piece = word;
+        } else {
+          piece = piece ? `${piece} ${word}` : word;
+        }
+      }
+      if (piece) chunks.push(piece);
+      continue;
+    }
+
+    if (current && current.length + 1 + clause.length > maxLen) {
+      chunks.push(current);
+      current = clause;
+    } else {
+      current = current ? `${current} ${clause}` : clause;
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks;
 }
 
 function isJsdomEnvironment(): boolean {
@@ -348,52 +403,92 @@ export function isSpeechSupported(): boolean {
   );
 }
 
-function speakViaWebSpeech(text: string, targetLang: string, rate: number): Promise<void> {
+function speakViaWebSpeech(text: string, targetLang: string, rate: number, gen: number): Promise<void> {
   return new Promise<void>((resolve) => {
-    if (!isSpeechSupported()) {
+    if (!isSpeechSupported() || gen !== speechGeneration) {
       resolve();
       return;
     }
 
     ensureVoicesListener();
 
-    try {
-      const synth = window.speechSynthesis;
-      synth.cancel();
+    const synth = window.speechSynthesis;
+    const wasBusy = Boolean(synth.speaking || synth.pending);
 
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = targetLang;
-      utterance.rate = clampRate(rate);
-
-      const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
-      const bestVoice = pickBestBrowserVoice(voices, targetLang);
-      if (bestVoice) {
-        utterance.voice = bestVoice;
-      }
-
-      let settled = false;
-      const done = (): void => {
-        if (settled) return;
-        settled = true;
+    const startSpeak = (): void => {
+      if (gen !== speechGeneration) {
         resolve();
-      };
+        return;
+      }
+      try {
+        if (typeof synth.resume === 'function') {
+          synth.resume();
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = targetLang;
+        utterance.rate = clampRate(rate);
 
-      utterance.onend = done;
-      utterance.onerror = done;
-      synth.speak(utterance);
+        const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+        const bestVoice = pickBestBrowserVoice(voices, targetLang);
+        if (bestVoice) {
+          utterance.voice = bestVoice;
+        }
 
-      // Guard against headless browsers where speechSynthesis never fires onend
-      const timeoutMs = targetLang.startsWith('zh')
-        ? Math.max(3500, text.length * 320)
-        : Math.max(3500, text.length * 140);
-      window.setTimeout(done, timeoutMs);
+        let settled = false;
+        const done = (): void => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+
+        utterance.onend = done;
+        utterance.onerror = done;
+        synth.speak(utterance);
+
+        // Guard against headless browsers where speechSynthesis never fires onend
+        const timeoutMs = targetLang.startsWith('zh')
+          ? Math.max(3500, text.length * 320)
+          : Math.max(3500, text.length * 140);
+        window.setTimeout(done, timeoutMs);
+      } catch {
+        resolve();
+      }
+    };
+
+    try {
+      // Chrome/Edge silently drops speak() if called in the same tick as cancel()
+      if (wasBusy) {
+        synth.cancel();
+        window.setTimeout(startSpeak, 50);
+      } else {
+        startSpeak();
+      }
     } catch {
       resolve();
     }
   });
 }
 
+async function playBaiduChunks(
+  text: string,
+  lang: 'en' | 'uk' | 'zh',
+  rate: number,
+  gen: number,
+): Promise<boolean> {
+  const chunks = splitTextIntoTtsChunks(text, lang === 'zh' ? 90 : 140);
+  if (chunks.length === 0) return false;
+  for (const chunk of chunks) {
+    if (gen !== speechGeneration) return true;
+    const url = buildBaiduTtsUrl(chunk, lang, rate);
+    // Baidu already encodes spd slightly, keep HTMLAudioElement playbackRate at 1.0 unless extreme
+    const ok = await playAudioElement(url, 1.0, BAIDU_TTS_TIMEOUT_MS);
+    if (!ok) return false;
+  }
+  return true;
+}
+
 export function stopSpeaking(): void {
+  speechGeneration += 1;
   if (activeAudio) {
     try {
       activeAudio.pause();
@@ -405,7 +500,10 @@ export function stopSpeaking(): void {
   }
   if (isSpeechSupported()) {
     try {
-      window.speechSynthesis.cancel();
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+      }
     } catch {
       // ignore
     }
@@ -483,10 +581,12 @@ export async function speakWord(word: string, options?: SpeakOptions): Promise<v
   const preferOnline = options?.preferOnline !== false;
 
   stopSpeaking();
+  const gen = speechGeneration;
 
   if (preferOnline && isOnlineBrowser()) {
     // Tier 1: Local Studio Neural TTS (/api/tts)
     const neuralReady = await checkNeuralStatus();
+    if (gen !== speechGeneration) return;
     if (neuralReady) {
       const voice = resolveEnglishVoice(options);
       const neuralUrl = buildNeuralUrl(cleanWord, voice, rate);
@@ -495,7 +595,7 @@ export async function speakWord(word: string, options?: SpeakOptions): Promise<v
 
       // Server already scaled rate into the synthesized MP3 -> keep playbackRate = 1.0 (no double-scaling!)
       const neuralOk = await playAudioElement(neuralUrl, 1.0, NEURAL_LOAD_TIMEOUT_MS, prefetched);
-      if (neuralOk) return;
+      if (neuralOk || gen !== speechGeneration) return;
       if (prefetched) prefetchCache.delete(neuralKey);
     }
 
@@ -510,17 +610,23 @@ export async function speakWord(word: string, options?: SpeakOptions): Promise<v
       YOUDAO_LOAD_TIMEOUT_MS,
       prefetchedYoudao,
     );
-    if (youdaoOk) return;
+    if (youdaoOk || gen !== speechGeneration) return;
     if (prefetchedYoudao) prefetchCache.delete(youdaoKey);
+
+    // Tier 3: Baidu online cross-origin MP3 backup
+    const baiduOk = await playBaiduChunks(cleanWord, accent === 'uk' ? 'uk' : 'en', rate, gen);
+    if (baiduOk || gen !== speechGeneration) return;
   }
 
-  // Tier 3: Smart-ranked browser Web Speech fallback
-  await speakViaWebSpeech(cleanWord, accent === 'uk' ? 'en-GB' : 'en-US', rate);
+  // Tier 4: Smart-ranked browser Web Speech fallback
+  await speakViaWebSpeech(cleanWord, accent === 'uk' ? 'en-GB' : 'en-US', rate, gen);
 }
 
 /**
- * Pronounce an example or reading sentence via Studio Neural TTS (`/api/tts`) with
- * smart-ranked browser Web Speech fallback.
+ * Pronounce an example or reading sentence via:
+ * 1. Local Studio Neural TTS (`/api/tts`) when running `start.bat` / `start-lan.bat`
+ * 2. Cross-origin online MP3 chunks (works on GitHub Pages, iOS Safari & Android!)
+ * 3. Smart-ranked browser Web Speech fallback (with Chrome cancel-timing fix)
  */
 export async function speakSentence(sentence: string, options?: SpeakOptions): Promise<void> {
   const clean = sentence.trim();
@@ -531,23 +637,29 @@ export async function speakSentence(sentence: string, options?: SpeakOptions): P
   const preferOnline = options?.preferOnline !== false;
 
   stopSpeaking();
+  const gen = speechGeneration;
 
   if (preferOnline && isOnlineBrowser()) {
     const neuralReady = await checkNeuralStatus();
+    if (gen !== speechGeneration) return;
     if (neuralReady) {
       const voice = resolveEnglishVoice(options);
       const neuralUrl = buildNeuralUrl(clean, voice, rate);
       const neuralOk = await playAudioElement(neuralUrl, 1.0, NEURAL_LOAD_TIMEOUT_MS);
-      if (neuralOk) return;
+      if (neuralOk || gen !== speechGeneration) return;
     }
+
+    // Tier 2: Cross-origin MP3 chunks for reliable sentence audio on GitHub Pages & mobile
+    const baiduOk = await playBaiduChunks(clean, accent === 'uk' ? 'uk' : 'en', rate, gen);
+    if (baiduOk || gen !== speechGeneration) return;
   }
 
-  await speakViaWebSpeech(clean, accent === 'uk' ? 'en-GB' : 'en-US', rate);
+  await speakViaWebSpeech(clean, accent === 'uk' ? 'en-GB' : 'en-US', rate, gen);
 }
 
 /**
- * Pronounce Chinese definitions/hints via Studio Neural TTS (`zh-CN-XiaoxiaoNeural` / `YunxiNeural`)
- * with smart-ranked browser Web Speech (`zh-CN`) offline fallback.
+ * Pronounce Chinese definitions/hints via Studio Neural TTS (`zh-CN-XiaoxiaoNeural` / `YunxiNeural`),
+ * online Baidu Chinese MP3 fallback (works on GitHub Pages & mobile), and ranked Web Speech fallback.
  */
 export async function speakChinese(
   text: string,
@@ -559,19 +671,24 @@ export async function speakChinese(
 
   const safeRate = clampRate(rate);
   stopSpeaking();
+  const gen = speechGeneration;
 
   if (isOnlineBrowser()) {
     const neuralReady = await checkNeuralStatus();
+    if (gen !== speechGeneration) return;
     if (neuralReady) {
       const resolvedZhVoice =
         typeof voice === 'string' && voice.trim().length > 0 ? voice.trim() : defaultZhVoice;
       const neuralUrl = buildNeuralUrl(clean, resolvedZhVoice, safeRate);
       const neuralOk = await playAudioElement(neuralUrl, 1.0, NEURAL_LOAD_TIMEOUT_MS);
-      if (neuralOk) return;
+      if (neuralOk || gen !== speechGeneration) return;
     }
+
+    const baiduOk = await playBaiduChunks(clean, 'zh', safeRate, gen);
+    if (baiduOk || gen !== speechGeneration) return;
   }
 
-  await speakViaWebSpeech(clean, 'zh-CN', safeRate);
+  await speakViaWebSpeech(clean, 'zh-CN', safeRate, gen);
 }
 
 function scheduleTone(
@@ -652,6 +769,7 @@ export const audioEngine: IAudioEngine & {
   prefetchWords: (words: string[], accent?: AccentType) => void;
   clearAudioCache: () => void;
   pickBestBrowserVoice: typeof pickBestBrowserVoice;
+  splitTextIntoTtsChunks: typeof splitTextIntoTtsChunks;
 } = {
   speakWord,
   speakSentence,
@@ -665,4 +783,5 @@ export const audioEngine: IAudioEngine & {
   prefetchWords,
   clearAudioCache,
   pickBestBrowserVoice,
+  splitTextIntoTtsChunks,
 };

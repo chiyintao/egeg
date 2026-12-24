@@ -35,10 +35,10 @@ const MIN_RETENTION = 0.8;
 const MAX_RETENTION = 0.97;
 
 const RATING_META: Record<ReviewRating, { label: string; shortcut: '1' | '2' | '3' | '4'; grade: Grade }> = {
-  1: { label: '重来', shortcut: '1', grade: Rating.Again },
+  1: { label: '忘了', shortcut: '1', grade: Rating.Again },
   2: { label: '模糊', shortcut: '2', grade: Rating.Hard },
   3: { label: '认识', shortcut: '3', grade: Rating.Good },
-  4: { label: '秒过', shortcut: '4', grade: Rating.Easy },
+  4: { label: '太简单', shortcut: '4', grade: Rating.Easy },
 };
 
 const schedulerCache = new Map<string, FSRS>();
@@ -61,7 +61,7 @@ function getScheduler(requestRetention: number): FSRS {
     maximum_interval: 36500,
     enable_fuzz: true,
     enable_short_term: true,
-    learning_steps: ['1m', '10m'],
+    learning_steps: ['10m'],
     relearning_steps: ['10m'],
   });
   const instance = fsrs(params);

@@ -7,6 +7,7 @@ import {
   isNeuralAvailable,
   pickBestBrowserVoice,
   setDefaultVoices,
+  splitTextIntoTtsChunks,
 } from '@/audio/audioEngine';
 import { clearAllUserData, dbService, importBackup, validateBackupPayload } from '@/db/database';
 import { clearCorpusCache, CORPUS_PATHS } from '@/engine/corpusLoader';
@@ -226,6 +227,50 @@ describe('audioEngine 4-tier Studio Neural waterfall', () => {
 
     await audioEngine.speakWord('harbor', { accent: 'uk', rate: 1.0 });
     expect(spokenVoices).toEqual(['Microsoft Sonia Online (Natural) - English (United Kingdom)']);
+  });
+
+  it('chunks long sentences along clauses and uses Baidu cross-origin MP3 when local /api/tts is unavailable', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 Chrome/130.0.0.0');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('not found', { status: 404 })),
+    );
+
+    const longSentence =
+      'While technological innovation accelerates global productivity, policymakers must simultaneously address persistent inequality, environmental degradation, and institutional fragility across developing economies.';
+    const chunks = splitTextIntoTtsChunks(longSentence, 140);
+    expect(chunks.length).toBeGreaterThanOrEqual(2);
+    expect(chunks.every((c) => c.length <= 140)).toBe(true);
+    expect(chunks.join(' ')).toBe(longSentence);
+
+    const playedUrls: string[] = [];
+    class RecordingAudio {
+      src = '';
+      preload = '';
+      currentTime = 0;
+      playbackRate = 1;
+      onplaying: (() => void) | null = null;
+      onended: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onabort: (() => void) | null = null;
+      pause(): void {}
+      play(): Promise<void> {
+        playedUrls.push(this.src);
+        queueMicrotask(() => {
+          this.onplaying?.();
+          this.onended?.();
+        });
+        return Promise.resolve();
+      }
+    }
+    vi.stubGlobal('Audio', RecordingAudio);
+
+    await audioEngine.speakSentence(longSentence, { accent: 'uk', rate: 1.0 });
+    expect(playedUrls.length).toBe(chunks.length);
+    expect(playedUrls[0]).toContain('https://fanyi.baidu.com/gettts?lan=uk');
+
+    await audioEngine.speakChinese('处理，着手解决', 1.0);
+    expect(playedUrls[playedUrls.length - 1]).toContain('https://fanyi.baidu.com/gettts?lan=zh');
   });
 });
 

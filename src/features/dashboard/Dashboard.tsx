@@ -15,7 +15,6 @@ import {
   RefreshCw,
   Shield,
   Sparkles,
-  TrendingUp,
   Volume2,
   Zap,
 } from 'lucide-react';
@@ -398,7 +397,11 @@ export const Dashboard: React.FC = () => {
         <Card
           variant="elevated"
           padding="lg"
-          className="relative overflow-hidden lg:col-span-7 ky-paper-dots"
+          className="relative overflow-hidden lg:col-span-7"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 92% 12%, color-mix(in srgb, var(--accent-primary) 10%, transparent), transparent 46%)',
+          }}
         >
           <div className="relative flex h-full flex-col justify-between gap-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -573,7 +576,11 @@ export const Dashboard: React.FC = () => {
               </p>
             </div>
             <span className="rounded-full bg-subtle px-2.5 py-1 font-mono-tech text-[11px] font-medium text-ink-secondary">
-              {todayMinutes} 分钟
+              {todayMinutes > 0
+                ? `${todayMinutes} 分钟`
+                : todayStats.studyDurationMs > 0
+                  ? '不足 1 分钟'
+                  : '0 分钟'}
             </span>
           </div>
 
@@ -781,72 +788,7 @@ export const Dashboard: React.FC = () => {
         </Card>
       </div>
 
-      {/* Row 2: 4 Core KPI Tiles */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card padding="sm" className="transition-colors hover:border-edge-strong">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>待复习到期</span>
-            <RefreshCw className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
-          </div>
-          <div className="mt-2 font-mono-tech text-2xl font-bold text-ink">
-            {summary.dueCount}
-          </div>
-          <div className="mt-1 text-[11px] text-ink-muted">
-            遗忘临界点精准调度
-          </div>
-        </Card>
-
-        <Card padding="sm" className="transition-colors hover:border-edge-strong">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>已掌握 / 斩词</span>
-            <CheckCircle2 className="h-3.5 w-3.5" style={{ color: 'var(--accent-emerald)' }} />
-          </div>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="font-mono-tech text-2xl font-bold text-ink">
-              {mastery.mastered.toLocaleString()}
-            </span>
-            <span className="font-mono-tech text-xs font-medium" style={{ color: 'var(--accent-emerald)' }}>
-              {mastery.masteredPct}%
-            </span>
-          </div>
-          <div className="mt-1 text-[11px] text-ink-muted">
-            共收录 {mastery.total.toLocaleString()} 个核心词
-          </div>
-        </Card>
-
-        <Card padding="sm" className="transition-colors hover:border-edge-strong">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>学习中词条</span>
-            <TrendingUp className="h-3.5 w-3.5" style={{ color: 'var(--accent-amber)' }} />
-          </div>
-          <div className="mt-2 font-mono-tech text-2xl font-bold text-ink">
-            {mastery.learning + mastery.review}
-          </div>
-          <div className="mt-1 text-[11px] text-ink-muted">
-            巩固中 {mastery.review} · 初学 {mastery.learning}
-          </div>
-        </Card>
-
-        <Card padding="sm" className="transition-colors hover:border-edge-strong">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>顽固词 / 星标</span>
-            <Flame className="h-3.5 w-3.5" style={{ color: 'var(--accent-crimson)' }} />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-mono-tech text-2xl font-bold" style={{ color: mastery.leech > 0 ? 'var(--accent-crimson)' : 'var(--text-primary)' }}>
-              {mastery.leech}
-            </span>
-            <span className="font-mono-tech text-xs text-ink-muted">
-              / ★ {mastery.starred}
-            </span>
-          </div>
-          <div className="mt-1 text-[11px] text-ink-muted">
-            连续遗忘 ≥ {settings.leechThreshold} 次标红
-          </div>
-        </Card>
-      </div>
-
-      {/* Row 3: 14-Day Forecast Bar Chart + Mastery Breakdown */}
+      {/* Row 2: 14-Day Forecast Bar Chart + Mastery Breakdown (consolidated clean layout) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* 14-Day FSRS Review Load Forecast */}
         <Card className="lg:col-span-7 flex flex-col justify-between">
