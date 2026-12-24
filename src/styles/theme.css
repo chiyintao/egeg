@@ -1,0 +1,614 @@
+/* ==========================================================================
+ * 研词破晓 · KaoYanLex Editorial Design System & Theme Tokens
+ * Three handcrafted literary/study themes (zero generic purple SaaS gradients):
+ *   1. paper    — 暖纸书卷 (Warm Parchment & Exam Red-Ink) [Default Light]
+ *   2. midnight — 深夜自习室 (Obsidian Navy, Warm Ivory, Gold & Teal) [Dark]
+ *   3. forest   — 护眼墨韵 (Soft Sage Paper & Pine Ink) [Eye-Care]
+ * ========================================================================== */
+
+:root,
+[data-theme='paper'] {
+  color-scheme: light;
+
+  /* Surface hierarchy */
+  --bg-canvas: #faf8f4;
+  --bg-surface: #ffffff;
+  --bg-elevated: #fffdf9;
+  --bg-subtle: #f3efe6;
+  --bg-muted: #eae4d7;
+  --bg-glass: rgba(250, 248, 244, 0.86);
+
+  /* Ink & typography colors */
+  --text-primary: #1c1917;
+  --text-secondary: #44403c;
+  --text-muted: #78716c;
+  --text-inverse: #faf8f4;
+
+  /* Hairline borders */
+  --border-subtle: #ede8dc;
+  --border-default: #dfd8c8;
+  --border-strong: #c8bfa9;
+
+  /* Editorial accents — exam red-ink, mastery emerald, fuzzy amber */
+  --accent-primary: #c2410c;
+  --accent-primary-hover: #9a3412;
+  --accent-primary-soft: rgba(194, 65, 12, 0.1);
+  --accent-primary-border: rgba(194, 65, 12, 0.28);
+
+  --accent-crimson: #b91c1c;
+  --accent-crimson-soft: rgba(185, 28, 28, 0.1);
+  --accent-crimson-border: rgba(185, 28, 28, 0.28);
+
+  --accent-emerald: #0f766e;
+  --accent-emerald-soft: rgba(15, 118, 110, 0.11);
+  --accent-emerald-border: rgba(15, 118, 110, 0.28);
+
+  --accent-amber: #d97706;
+  --accent-amber-soft: rgba(217, 119, 6, 0.12);
+  --accent-amber-border: rgba(217, 119, 6, 0.3);
+
+  --accent-sky: #0369a1;
+  --accent-sky-soft: rgba(3, 105, 161, 0.1);
+  --accent-sky-border: rgba(3, 105, 161, 0.28);
+
+  /* Syntax dissection palette for 9 ReadingSentence roles */
+  --syntax-subject-bg: rgba(194, 65, 12, 0.11);
+  --syntax-subject-fg: #9a3412;
+  --syntax-verb-bg: rgba(185, 28, 28, 0.12);
+  --syntax-verb-fg: #991b1b;
+  --syntax-object-bg: rgba(15, 118, 110, 0.12);
+  --syntax-object-fg: #115e59;
+  --syntax-attributive-bg: rgba(3, 105, 161, 0.11);
+  --syntax-attributive-fg: #075985;
+  --syntax-adverbial-bg: rgba(217, 119, 6, 0.13);
+  --syntax-adverbial-fg: #92400e;
+  --syntax-inversion-bg: rgba(159, 18, 57, 0.12);
+  --syntax-inversion-fg: #9f1239;
+  --syntax-parenthesis-bg: rgba(120, 113, 108, 0.14);
+  --syntax-parenthesis-fg: #44403c;
+  --syntax-connector-bg: rgba(180, 83, 9, 0.14);
+  --syntax-connector-fg: #78350f;
+  --syntax-core-bg: rgba(28, 25, 23, 0.08);
+  --syntax-core-fg: #1c1917;
+
+  /* Morphology pill tokens (prefix / root / suffix) */
+  --chip-prefix-bg: rgba(3, 105, 161, 0.1);
+  --chip-prefix-fg: #075985;
+  --chip-prefix-border: rgba(3, 105, 161, 0.26);
+  --chip-root-bg: rgba(194, 65, 12, 0.11);
+  --chip-root-fg: #9a3412;
+  --chip-root-border: rgba(194, 65, 12, 0.3);
+  --chip-suffix-bg: rgba(15, 118, 110, 0.11);
+  --chip-suffix-fg: #115e59;
+  --chip-suffix-border: rgba(15, 118, 110, 0.28);
+
+  /* Warm ink shadows */
+  --shadow-xs: 0 1px 2px rgba(28, 25, 23, 0.05);
+  --shadow-sm: 0 2px 8px -2px rgba(28, 25, 23, 0.07), 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-md: 0 10px 28px -8px rgba(28, 25, 23, 0.1), 0 2px 6px rgba(28, 25, 23, 0.05);
+  --shadow-card: 0 18px 42px -18px rgba(28, 25, 23, 0.14), 0 2px 8px rgba(28, 25, 23, 0.05);
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(120, 113, 108, 0.28);
+  --scrollbar-thumb-hover: rgba(120, 113, 108, 0.48);
+
+  /* Editorial font stacks */
+  --font-serif-editorial: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, 'Noto Serif SC', 'Songti SC', serif;
+  --font-sans-ui: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono-code: 'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+/* --------------------------------------------------------------------------
+ * Theme 2: 深夜自习室 (Midnight Study Hall)
+ * -------------------------------------------------------------------------- */
+[data-theme='midnight'] {
+  color-scheme: dark;
+
+  --bg-canvas: #0d1117;
+  --bg-surface: #161b22;
+  --bg-elevated: #1c222b;
+  --bg-subtle: #12171f;
+  --bg-muted: #212833;
+  --bg-glass: rgba(13, 17, 23, 0.86);
+
+  --text-primary: #f0ede6;
+  --text-secondary: #c9c3b8;
+  --text-muted: #8b949e;
+  --text-inverse: #0d1117;
+
+  --border-subtle: #21262d;
+  --border-default: #30363d;
+  --border-strong: #484f58;
+
+  --accent-primary: #f59e0b;
+  --accent-primary-hover: #fbbf24;
+  --accent-primary-soft: rgba(245, 158, 11, 0.14);
+  --accent-primary-border: rgba(245, 158, 11, 0.34);
+
+  --accent-crimson: #f87171;
+  --accent-crimson-soft: rgba(248, 113, 113, 0.15);
+  --accent-crimson-border: rgba(248, 113, 113, 0.35);
+
+  --accent-emerald: #2dd4bf;
+  --accent-emerald-soft: rgba(45, 212, 191, 0.14);
+  --accent-emerald-border: rgba(45, 212, 191, 0.34);
+
+  --accent-amber: #fbbf24;
+  --accent-amber-soft: rgba(251, 191, 36, 0.15);
+  --accent-amber-border: rgba(251, 191, 36, 0.35);
+
+  --accent-sky: #38bdf8;
+  --accent-sky-soft: rgba(56, 189, 248, 0.14);
+  --accent-sky-border: rgba(56, 189, 248, 0.34);
+
+  /* Syntax dissection palette tuned for obsidian contrast */
+  --syntax-subject-bg: rgba(245, 158, 11, 0.18);
+  --syntax-subject-fg: #fcd34d;
+  --syntax-verb-bg: rgba(248, 113, 113, 0.19);
+  --syntax-verb-fg: #fca5a5;
+  --syntax-object-bg: rgba(45, 212, 191, 0.17);
+  --syntax-object-fg: #5eead4;
+  --syntax-attributive-bg: rgba(56, 189, 248, 0.17);
+  --syntax-attributive-fg: #7dd3fc;
+  --syntax-adverbial-bg: rgba(251, 146, 60, 0.18);
+  --syntax-adverbial-fg: #fdba74;
+  --syntax-inversion-bg: rgba(251, 113, 133, 0.18);
+  --syntax-inversion-fg: #fda4af;
+  --syntax-parenthesis-bg: rgba(139, 148, 158, 0.2);
+  --syntax-parenthesis-fg: #cbd5e1;
+  --syntax-connector-bg: rgba(234, 179, 8, 0.2);
+  --syntax-connector-fg: #fde047;
+  --syntax-core-bg: rgba(240, 237, 230, 0.12);
+  --syntax-core-fg: #f0ede6;
+
+  /* Morphology pill tokens tuned for obsidian contrast */
+  --chip-prefix-bg: rgba(56, 189, 248, 0.16);
+  --chip-prefix-fg: #7dd3fc;
+  --chip-prefix-border: rgba(56, 189, 248, 0.34);
+  --chip-root-bg: rgba(245, 158, 11, 0.17);
+  --chip-root-fg: #fcd34d;
+  --chip-root-border: rgba(245, 158, 11, 0.36);
+  --chip-suffix-bg: rgba(45, 212, 191, 0.16);
+  --chip-suffix-fg: #5eead4;
+  --chip-suffix-border: rgba(45, 212, 191, 0.34);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.42);
+  --shadow-md: 0 14px 32px -10px rgba(0, 0, 0, 0.56);
+  --shadow-card: 0 22px 52px -18px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(240, 237, 230, 0.04);
+
+  --scrollbar-thumb: rgba(139, 148, 158, 0.28);
+  --scrollbar-thumb-hover: rgba(139, 148, 158, 0.48);
+}
+
+/* --------------------------------------------------------------------------
+ * Theme 3: 护眼墨韵 (Forest Sage Eye-Care)
+ * -------------------------------------------------------------------------- */
+[data-theme='forest'] {
+  color-scheme: light;
+
+  --bg-canvas: #eef3ee;
+  --bg-surface: #f8fbf8;
+  --bg-elevated: #fcfefc;
+  --bg-subtle: #e3ece3;
+  --bg-muted: #d7e4d8;
+  --bg-glass: rgba(238, 243, 238, 0.88);
+
+  --text-primary: #1a2e22;
+  --text-secondary: #34503f;
+  --text-muted: #5d7767;
+  --text-inverse: #f8fbf8;
+
+  --border-subtle: #dce6dd;
+  --border-default: #c9d9cb;
+  --border-strong: #aec5b2;
+
+  --accent-primary: #15803d;
+  --accent-primary-hover: #166534;
+  --accent-primary-soft: rgba(21, 128, 61, 0.11);
+  --accent-primary-border: rgba(21, 128, 61, 0.3);
+
+  --accent-crimson: #b91c1c;
+  --accent-crimson-soft: rgba(185, 28, 28, 0.1);
+  --accent-crimson-border: rgba(185, 28, 28, 0.28);
+
+  --accent-emerald: #0f766e;
+  --accent-emerald-soft: rgba(15, 118, 110, 0.12);
+  --accent-emerald-border: rgba(15, 118, 110, 0.3);
+
+  --accent-amber: #b45309;
+  --accent-amber-soft: rgba(180, 83, 9, 0.12);
+  --accent-amber-border: rgba(180, 83, 9, 0.3);
+
+  --accent-sky: #0369a1;
+  --accent-sky-soft: rgba(3, 105, 161, 0.1);
+  --accent-sky-border: rgba(3, 105, 161, 0.28);
+
+  /* Syntax dissection palette tuned for sage paper */
+  --syntax-subject-bg: rgba(21, 128, 61, 0.13);
+  --syntax-subject-fg: #14532d;
+  --syntax-verb-bg: rgba(185, 28, 28, 0.11);
+  --syntax-verb-fg: #991b1b;
+  --syntax-object-bg: rgba(15, 118, 110, 0.13);
+  --syntax-object-fg: #115e59;
+  --syntax-attributive-bg: rgba(3, 105, 161, 0.11);
+  --syntax-attributive-fg: #075985;
+  --syntax-adverbial-bg: rgba(180, 83, 9, 0.13);
+  --syntax-adverbial-fg: #78350f;
+  --syntax-inversion-bg: rgba(159, 18, 57, 0.12);
+  --syntax-inversion-fg: #881337;
+  --syntax-parenthesis-bg: rgba(93, 119, 103, 0.15);
+  --syntax-parenthesis-fg: #34503f;
+  --syntax-connector-bg: rgba(161, 98, 7, 0.14);
+  --syntax-connector-fg: #713f12;
+  --syntax-core-bg: rgba(26, 46, 34, 0.09);
+  --syntax-core-fg: #1a2e22;
+
+  /* Morphology pill tokens tuned for sage paper */
+  --chip-prefix-bg: rgba(3, 105, 161, 0.1);
+  --chip-prefix-fg: #075985;
+  --chip-prefix-border: rgba(3, 105, 161, 0.26);
+  --chip-root-bg: rgba(21, 128, 61, 0.12);
+  --chip-root-fg: #14532d;
+  --chip-root-border: rgba(21, 128, 61, 0.3);
+  --chip-suffix-bg: rgba(180, 83, 9, 0.11);
+  --chip-suffix-fg: #78350f;
+  --chip-suffix-border: rgba(180, 83, 9, 0.28);
+
+  --shadow-xs: 0 1px 2px rgba(26, 46, 34, 0.05);
+  --shadow-sm: 0 2px 8px -2px rgba(26, 46, 34, 0.08);
+  --shadow-md: 0 10px 26px -8px rgba(26, 46, 34, 0.11);
+  --shadow-card: 0 18px 40px -18px rgba(26, 46, 34, 0.15), 0 2px 8px rgba(26, 46, 34, 0.05);
+
+  --scrollbar-thumb: rgba(93, 119, 103, 0.3);
+  --scrollbar-thumb-hover: rgba(93, 119, 103, 0.5);
+}
+
+/* ==========================================================================
+ * Base Document & Editorial Typography Rules
+ * ========================================================================== */
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+::selection {
+  background-color: var(--accent-primary-soft);
+  color: var(--text-primary);
+}
+
+/* Custom ultra-subtle scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* Editorial typography helpers */
+.font-editorial {
+  font-family: var(--font-serif-editorial);
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+.font-ui {
+  font-family: var(--font-sans-ui);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono-code);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial keycap styling for keyboard shortcuts */
+.ky-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.35rem;
+  font-family: var(--font-mono-code);
+  font-size: 0.72rem;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-bottom-width: 2px;
+  border-radius: 0.375rem;
+  box-shadow: var(--shadow-xs);
+}
+
+/* Subtle editorial paper card surface */
+.ky-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+
+.ky-card-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-card);
+}
+
+/* Subtle editorial notebook dot grid (optional accent backdrop) */
+.ky-paper-dots {
+  background-image: radial-gradient(var(--border-default) 0.75px, transparent 0.75px);
+  background-size: 20px 20px;
+}
+
+/* ==========================================================================
+ * 3D Flashcard Flip & Study Micro-Animations
+ * ========================================================================== */
+
+.flip-scene {
+  perspective: 1400px;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+@keyframes ky-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-7px);
+  }
+  32% {
+    transform: translateX(6px);
+  }
+  48% {
+    transform: translateX(-5px);
+  }
+  64% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes ky-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ky-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ky-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes ky-combo-pop {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.84);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.11);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ky-breathe-bar {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scaleY(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ky-hint-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-shake {
+  animation: ky-shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-fade-up {
+  animation: ky-fade-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop-in {
+  animation: ky-pop-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-combo-pop {
+  animation: ky-combo-pop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-breathe-bar {
+  animation: ky-breathe-bar 2.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.animate-hint-reveal {
+  animation: ky-hint-reveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ky-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    var(--bg-muted) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: ky-shimmer 1.5s infinite linear;
+}
+
+/* Syntax highlight utility chips matching SyntaxRole */
+.syntax-subject {
+  background-color: var(--syntax-subject-bg);
+  color: var(--syntax-subject-fg);
+}
+.syntax-verb {
+  background-color: var(--syntax-verb-bg);
+  color: var(--syntax-verb-fg);
+}
+.syntax-object {
+  background-color: var(--syntax-object-bg);
+  color: var(--syntax-object-fg);
+}
+.syntax-attributive {
+  background-color: var(--syntax-attributive-bg);
+  color: var(--syntax-attributive-fg);
+}
+.syntax-adverbial {
+  background-color: var(--syntax-adverbial-bg);
+  color: var(--syntax-adverbial-fg);
+}
+.syntax-inversion {
+  background-color: var(--syntax-inversion-bg);
+  color: var(--syntax-inversion-fg);
+}
+.syntax-parenthesis {
+  background-color: var(--syntax-parenthesis-bg);
+  color: var(--syntax-parenthesis-fg);
+}
+.syntax-connector {
+  background-color: var(--syntax-connector-bg);
+  color: var(--syntax-connector-fg);
+}
+.syntax-core {
+  background-color: var(--syntax-core-bg);
+  color: var(--syntax-core-fg);
+}
+
+/* Morphology dissection pills (prefix / root / suffix) */
+.ky-chip-prefix,
+.ky-chip-root,
+.ky-chip-suffix {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0.5rem;
+  border-width: 1px;
+  border-style: solid;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.ky-chip-prefix {
+  background-color: var(--chip-prefix-bg);
+  color: var(--chip-prefix-fg);
+  border-color: var(--chip-prefix-border);
+}
+
+.ky-chip-root {
+  background-color: var(--chip-root-bg);
+  color: var(--chip-root-fg);
+  border-color: var(--chip-root-border);
+}
+
+.ky-chip-suffix {
+  background-color: var(--chip-suffix-bg);
+  color: var(--chip-suffix-fg);
+  border-color: var(--chip-suffix-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card,
+  .animate-shake,
+  .animate-fade-up,
+  .animate-pop-in,
+  .animate-combo-pop,
+  .animate-breathe-bar,
+  .animate-hint-reveal,
+  .ky-skeleton {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
