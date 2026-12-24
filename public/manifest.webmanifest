@@ -1,0 +1,21 @@
+{
+  "name": "研词破晓 · KaoYanLex — 考研英语一",
+  "short_name": "研词破晓",
+  "description": "考研英语一旗舰级 FSRS 词汇、熟词僻义、真题长难句与写作替换学习工作台",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF8F4",
+  "theme_color": "#C2410C",
+  "lang": "zh-CN",
+  "categories": ["education", "productivity", "books"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

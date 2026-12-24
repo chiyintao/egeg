@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="48" y1="36" x2="464" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF8F4" />
+      <stop offset="100%" stop-color="#EFE9DC" />
+    </linearGradient>
+    <linearGradient id="seal" x1="128" y1="96" x2="396" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C2410C" />
+      <stop offset="100%" stop-color="#991B1B" />
+    </linearGradient>
+  </defs>
+  <!-- Editorial parchment card -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bg)" stroke="#E5DEC9" stroke-width="10" />
+  <!-- Subtle inner border frame -->
+  <rect x="52" y="52" width="408" height="408" rx="84" stroke="#D6CEB8" stroke-width="3" stroke-dasharray="10 8" />
+  <!-- Dawn horizon arc -->
+  <path d="M116 332 C164 268, 348 268, 396 332" stroke="#D97706" stroke-width="10" stroke-linecap="round" opacity="0.55" />
+  <line x1="108" y1="352" x2="404" y2="352" stroke="#1C1917" stroke-width="8" stroke-linecap="round" opacity="0.2" />
+  <!-- Editorial red-ink stamp emblem -->
+  <rect x="134" y="106" width="244" height="222" rx="34" fill="url(#seal)" />
+  <!-- Stylized 'K' + dawn ray in ivory -->
+  <path
+    d="M196 154 V280 M292 154 L212 217 L300 280"
+    stroke="#FAF8F4"
+    stroke-width="26"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Small emerald mastery dot -->
+  <circle cx="330" cy="154" r="14" fill="#2DD4BF" />
+  <!-- Bottom seal typography bar -->
+  <rect x="164" y="378" width="184" height="20" rx="10" fill="#1C1917" opacity="0.82" />
+  <rect x="206" y="410" width="100" height="12" rx="6" fill="#0F766E" opacity="0.85" />
+</svg>
